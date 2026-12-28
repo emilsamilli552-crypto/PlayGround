@@ -41,7 +41,7 @@ function onRoad(x,y){const s=world.step,r=world.road;return Math.abs(x-Math.roun
 function spawnPerson(type){
  let x,y,tries=0;do{x=rand(-1520,1520);y=rand(-1520,1520);tries++;}while(!onRoad(x,y)&&tries<40);
  const hues=type==='rival'?['#ff866e','#cb7183','#e3c36f']:['#81b5a2','#dfa970','#9b9ed0','#d3c1a8','#a2bd72'];
- world.people.push({x,y,a:rand(0,TAU),speed:rand(16,35),type,color:hues[Math.floor(Math.random()*hues.length)],hp:type==='rival'?2:1,stun:0,think:rand(0,3),alive:true,walk:rand(0,TAU)});
+ world.people.push({x,y,a:rand(0,TAU),speed:rand(16,35),type,color:hues[Math.floor(Math.random()*hues.length)],hp:type==='rival'?2:1,stun:0,think:rand(0,3),alive:true,walk:rand(0,TAU),respawn:0});
 }
 function collides(x,y,rad){for(const b of world.buildings){if(x>b.x-rad&&x<b.x+b.w+rad&&y>b.y-rad&&y<b.y+b.h+rad)return b;}return null;}
 function toast(msg){ui.toast.textContent=msg;ui.toast.classList.add('visible');toastTimer=2.2;}
@@ -86,13 +86,13 @@ function update(dt){now+=dt;player.fire=Math.max(0,player.fire-dt);player.invuln
   const nx=player.x+player.vx*dt,ny=player.y+player.vy*dt;if(!collides(nx,player.y,11))player.x=nx;else player.vx=0;if(!collides(player.x,ny,11))player.y=ny;else player.vy=0;
   if(pointer.down||input.fire||keys.has(' ')){if(player.fire<=0)shoot();}
  }
- for(const n of world.people){if(!n.alive){n.stun-=dt;if(n.stun<=-2){n.alive=true;n.stun=0;n.x=rand(-1500,1500);n.y=rand(-1500,1500);}continue;}n.walk+=dt*7;n.think-=dt;
+ for(const n of world.people){if(!n.alive){n.respawn-=dt;if(n.respawn<=0){n.alive=true;n.respawn=0;n.stun=0;n.hp=n.type==='rival'?2:1;let tries=0;do{n.x=rand(-1500,1500);n.y=rand(-1500,1500);tries++;}while(!onRoad(n.x,n.y)&&tries<40);}continue;}n.walk+=dt*7;n.think-=dt;
   if(n.type==='rival'&&dist(n,player)<430){n.a=Math.atan2(player.y-n.y,player.x-n.x);if(!player.inCar&&dist(n,player)<280&&Math.random()<dt*.8){world.bullets.push({x:n.x,y:n.y,vx:Math.cos(n.a)*260,vy:Math.sin(n.a)*260,life:1,owner:'rival'});}n.x+=Math.cos(n.a)*n.speed*.45*dt;n.y+=Math.sin(n.a)*n.speed*.45*dt;}
   else{if(n.think<=0){n.think=rand(1,4);n.a=rand(0,TAU);}const nx=n.x+Math.cos(n.a)*n.speed*dt,ny=n.y+Math.sin(n.a)*n.speed*dt;if(onRoad(nx,ny)){n.x=nx;n.y=ny;}else n.a+=Math.PI*rand(.55,1.35);}
  }
  for(const c of world.cars){if(c===player.inCar||c.parked)continue;c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;if(Math.abs(c.x)>1580||Math.abs(c.y)>1580){c.x=clamp(c.x,-1580,1580);c.y=clamp(c.y,-1580,1580);c.a+=Math.PI;}}
  for(let i=world.bullets.length-1;i>=0;i--){const b=world.bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let remove=b.life<=0||collides(b.x,b.y,2);
-  if(!remove&&b.owner==='player'){for(const n of world.people){if(!n.alive||Math.hypot(n.x-b.x,n.y-b.y)>14)continue;n.hp--;n.stun=n.hp<=0?6:0;world.effects.push({x:n.x,y:n.y,t:.38,kind:'hit'});remove=true;if(n.hp<=0){n.alive=false;n.stun=6;heat=Math.min(5,heat+(n.type==='rival'?.8:1));if(n.type==='rival'){cash+=35;if(mission&&!missionDone){missionKills++;ui.missionProgress.textContent=missionKills+' / 3 RIVALS TAGGED';if(missionKills>=3){missionDone=true;mission=false;cash+=300;ui.missionTitle.textContent='The block is yours.';ui.missionCopy.textContent='Contract cleared. Keep roaming for loose change and the next story.';ui.missionProgress.textContent='COMPLETE · +$300';ui.missionButton.innerHTML='CLEARED <span>✓</span>';toast('CONTRACT COMPLETE — BONUS +$300');beep(920,.18,'triangle',.04);}else toast('RIVAL TAGGED +$35');}else toast('RIVAL TAGGED +$35');}else toast('CIVILIAN DOWN — CITY HEAT UP');}break;}}
+  if(!remove&&b.owner==='player'){for(const n of world.people){if(!n.alive||Math.hypot(n.x-b.x,n.y-b.y)>14)continue;n.hp--;n.stun=n.hp<=0?6:0;world.effects.push({x:n.x,y:n.y,t:.38,kind:'hit'});remove=true;if(n.hp<=0){n.alive=false;n.respawn=n.type==='rival'?12:18;n.stun=6;heat=Math.min(5,heat+(n.type==='rival'?.8:1));if(n.type==='rival'){cash+=35;if(mission&&!missionDone){missionKills++;ui.missionProgress.textContent=missionKills+' / 3 RIVALS TAGGED';if(missionKills>=3){missionDone=true;mission=false;cash+=300;ui.missionTitle.textContent='The block is yours.';ui.missionCopy.textContent='Contract cleared. Keep roaming for loose change and the next story.';ui.missionProgress.textContent='COMPLETE · +$300';ui.missionButton.innerHTML='CLEARED <span>✓</span>';toast('CONTRACT COMPLETE — BONUS +$300');beep(920,.18,'triangle',.04);}else toast('RIVAL TAGGED +$35');}else toast('RIVAL TAGGED +$35');}else toast('CIVILIAN DOWN — CITY HEAT UP');}break;}}
   else if(!remove&&b.owner==='rival'&&!player.inCar&&Math.hypot(player.x-b.x,player.y-b.y)<13){damagePlayer(8);remove=true;}
   if(remove)world.bullets.splice(i,1);
  }
