@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#101a1d">
+  <title>Neon Borough — Open City</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d7ff70'/%3E%3Ctext x='32' y='47' text-anchor='middle' font-family='Arial' font-size='42' font-weight='900' fill='%2315211c'%3EN%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Neon Borough open-world game"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">N</span><div><strong>NEON BOROUGH</strong><small>FREE ROAM · EAST DISTRICT</small></div></div>
+      <div class="wanted"><span class="wanted-label">CITY HEAT</span><div id="heat-stars" class="stars">☆☆☆☆☆</div><small id="heat-label">ALL QUIET</small></div>
+    </header>
+    <section class="mission-card" id="mission-card">
+      <div class="mission-kicker"><span class="live-dot"></span> STREET CONTRACT</div>
+      <h1 id="mission-title">A little city, a lot to do.</h1>
+      <p id="mission-copy">Find a ride, explore the blocks, and make your own trouble.</p>
+      <div class="mission-foot"><span class="contract-progress" id="mission-progress">OPTIONAL OBJECTIVE</span><button id="mission-button" class="text-button">TAKE CONTRACT <span>↗</span></button></div>
+    </section>
+    <aside class="stats-card"><div><span class="stat-icon">✦</span><span class="stat-label">CASH</span><strong id="cash">$ 250</strong></div><i></i><div><span class="stat-icon health-icon">♥</span><span class="stat-label">VITALS</span><strong class="health-track"><b id="health-fill"></b></strong></div></aside>
+    <div class="weapon-chip"><span class="weapon-icon">⌁</span><div><strong>STREET PULSE</strong><small id="weapon-state">READY · ∞</small></div><kbd>SPACE</kbd></div>
+    <div class="map-wrap"><canvas id="minimap" width="144" height="144"></canvas><div class="map-tag">EAST DISTRICT <span>● LIVE</span></div></div>
+    <div id="toast" class="toast"></div>
+    <div class="interaction" id="interaction"></div>
+    <div class="controls-hint" id="controls-hint"><span>WASD</span> MOVE <b>·</b> <span>CLICK</span> FIRE <b>·</b> <span>E</span> DRIVE <b>·</b> <span>SHIFT</span> SPRINT</div>
+    <button id="sound-button" class="sound-button" aria-label="Toggle sound">♪</button>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="move-pad" id="move-pad"><div class="stick" id="stick"></div><span class="pad-label">MOVE</span></div>
+      <button class="mobile-action" id="fire-button"><span>⌁</span><small>FIRE</small></button>
+      <button class="mobile-action" id="drive-button"><span>↗</span><small id="drive-label">DRIVE</small></button>
+      <button class="mobile-action sprint-button" id="sprint-button"><span>»</span><small>BOOST</small></button>
+    </div>
+    <div class="start-overlay" id="start-overlay"><div class="start-panel"><div class="start-emblem">N<span>✦</span></div><p class="eyebrow">A POCKET-SIZED OPEN WORLD</p><h2>Your city.<br><em>Your rules.</em></h2><p class="start-copy">Cruise the neighborhood, meet the locals, and see what the night brings.</p><button id="start-button" class="start-button">ENTER THE BOROUGH <span>→</span></button><div class="start-note">NO DOWNLOAD · JUST PLAY</div></div></div>
+    <div class="pause-overlay hidden" id="pause-overlay"><div><span>⏸</span><strong>PAUSED</strong><small>Press ESC or tap to get back out there</small></div></div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
